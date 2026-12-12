@@ -1,0 +1,93 @@
+{
+  "version": 1,
+  "note": "Fields a concept may belong to. Seeded from the 'Field' column of book_list_decisions.md. A concept that fits none is 'Other' with a field_proposal; add an approved field with `irbench add-field`.",
+  "fields": [
+    {
+      "name": "Calculus"
+    },
+    {
+      "name": "Multivariable Calculus"
+    },
+    {
+      "name": "Linear Algebra"
+    },
+    {
+      "name": "Probability and Statistics"
+    },
+    {
+      "name": "Geometry and Trigonometry"
+    },
+    {
+      "name": "Algebra and Functions"
+    },
+    {
+      "name": "Number Theory and Discrete Mathematics"
+    },
+    {
+      "name": "Complex Numbers"
+    },
+    {
+      "name": "Abstract Algebra"
+    },
+    {
+      "name": "Differential Equations"
+    },
+    {
+      "name": "Dynamical Systems"
+    },
+    {
+      "name": "Numerical Analysis and Optimization"
+    },
+    {
+      "name": "Physics: Classical Mechanics"
+    },
+    {
+      "name": "Physics: Fluids"
+    },
+    {
+      "name": "Physics: Waves and Optics"
+    },
+    {
+      "name": "Physics: Electricity and Magnetism"
+    },
+    {
+      "name": "Physics: Thermodynamics"
+    },
+    {
+      "name": "Physics: Modern Physics"
+    },
+    {
+      "name": "Algorithms and Data Structures"
+    },
+    {
+      "name": "Theory of Computation and Digital Logic"
+    },
+    {
+      "name": "Neural Networks and Machine Learning"
+    },
+    {
+      "name": "Signal Processing and Fourier Analysis"
+    },
+    {
+      "name": "Information Theory, Coding and Cryptography"
+    },
+    {
+      "name": "Computer Graphics"
+    },
+    {
+      "name": "Puzzles and Recreational Mathematics"
+    },
+    {
+      "name": "Biology (Mathematical Models)"
+    },
+    {
+      "name": "Chemistry (Quantitative)"
+    },
+    {
+      "name": "Engineering"
+    },
+    {
+      "name": "Economics and Game Theory"
+    }
+  ]
+}

@@ -1,0 +1,57 @@
+# irbench settings. A study (studies/<name>/) reads this file and then its own settings.json,
+# which holds what `irbench start` was given (flags win over this file).
+
+[irpipe]
+folder = "../IR-image-pipeline-1.0"   # the measured pipeline; only its CLI is called
+command = ".venv/bin/irpipe"          # relative to folder
+timeout_s = 1500                      # one `irpipe lesson` run
+platform = ""                         # irpipe --platform; "" = not given
+
+[generator]                           # concept and prompt generation (claude -p)
+model = "claude-sonnet-5-5"
+effort = ""                           # "" = the model's default
+max_concepts_per_chunk = 5            # concepts one chunk (section) may give
+max_chunk_chars = 60000               # longer chunks are split
+timeout_s = 900                       # one claude -p call (also used by every other claude -p step)
+jobs = 4                              # claude -p calls at once (also numbers and probe)
+
+[dedup]                               # duplicate decisions, name joining, scope mapping (claude -p)
+model = "claude-haiku-5-5"
+jobs = 8                              # fields handled at once; inside a field it goes one by one
+
+[numbers]                             # L3 numbers checked against page images (claude -p with images)
+model = "claude-sonnet-5-5"
+
+[selection]
+max_concepts = false                  # false = no limit; `irbench start --max-concepts N` sets it
+
+[probe]                               # the "default" probe: what a Claude model would show from L1 alone
+model = "claude-haiku-5-5"
+batch = 10                            # L1 requests per call
+
+[openrouter]                          # the judge (VLM) and the second-family checks
+key_env = "OPENROUTER_API_KEY"        # the key is read from this environment variable, never from a file
+judge_model = "qwen/qwen3-vl-235b-a22b-instruct"
+text_model = "qwen/qwen3-vl-235b-a22b-instruct"
+providers = []                        # e.g. ["deepinfra"] pins the provider; [] lets OpenRouter choose
+json_mode = true                      # ask for response_format json_object
+max_side = 1280                       # the judge sees the picture with its long side at most this
+jobs = 8
+timeout_s = 180
+
+[run]                                 # running the measured pipeline
+aspect = ["9:16", "16:9"]
+repeats = 1                           # how many times each prompt is run in each aspect
+jobs = 4                              # pipeline runs at once
+
+[evaluation]
+fidelity_threshold = 0.8              # L2/L3 pass only when at least this share of expected items is shown
+bias_sample = 100                     # concepts whose reference the second family writes again
+judge_validation_sample = 50          # pictures perturbed on purpose to test the judge
+consistency_sample = 20               # pictures judged three times
+seed = 7                              # random seed of every sample
+
+[embedding]
+model = "BAAI/bge-small-en-v1.5"
+duplicate_threshold = 0.80            # below this cosine a candidate is new without asking the model
+neighbours = 15                       # nearest kept concepts shown to the model

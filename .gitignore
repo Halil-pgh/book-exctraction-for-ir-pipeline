@@ -1,0 +1,11 @@
+.venv/
+.cache/
+__pycache__/
+*.egg-info/
+.pytest_cache/
+studies/
+archive/tr/old_study_deneme/
+.work/
+books/pdf/
+books/web/
+.ruff_cache/

@@ -1,0 +1,31 @@
+[build-system]
+requires = ["setuptools>=69"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "irbench"
+version = "0.1.0"
+description = "Builds 'I don't understand' STEM prompts from textbook PDFs and measures an image generator with them."
+requires-python = ">=3.12"
+dependencies = [
+    "pypdf>=5",        # PDF outlines (bookmarks) for chunking
+    "pillow>=11",      # image checks, perturbations, judge input
+    "numpy>=2",        # embeddings, bootstrap
+    "fastembed>=0.5",  # local text embeddings (BAAI/bge-small-en-v1.5) for dedup and similarity
+]
+
+[project.optional-dependencies]
+dev = ["pytest>=8"]
+
+[project.scripts]
+irbench = "irbench.cli:main"
+
+[tool.setuptools.packages.find]
+include = ["irbench*"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+addopts = "-ra"
+markers = [
+    "real: calls claude -p, OpenRouter or irpipe for real; runs only with IRBENCH_REAL=1",
+]

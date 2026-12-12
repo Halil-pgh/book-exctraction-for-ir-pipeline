@@ -1,0 +1,992 @@
+[
+ {
+  "no": 1,
+  "priority": "A",
+  "field": "Calculus",
+  "topic": "Limits"
+ },
+ {
+  "no": 2,
+  "priority": "A",
+  "field": "Calculus",
+  "topic": "Derivatives"
+ },
+ {
+  "no": 3,
+  "priority": "A",
+  "field": "Calculus",
+  "topic": "Applications of derivatives"
+ },
+ {
+  "no": 4,
+  "priority": "A",
+  "field": "Calculus",
+  "topic": "Integrals"
+ },
+ {
+  "no": 5,
+  "priority": "A",
+  "field": "Calculus",
+  "topic": "Area of a circle"
+ },
+ {
+  "no": 6,
+  "priority": "A",
+  "field": "Calculus",
+  "topic": "Series"
+ },
+ {
+  "no": 7,
+  "priority": "A",
+  "field": "Calculus",
+  "topic": "The number e"
+ },
+ {
+  "no": 8,
+  "priority": "A",
+  "field": "Calculus",
+  "topic": "L'Hôpital's rule"
+ },
+ {
+  "no": 9,
+  "priority": "A",
+  "field": "Linear Algebra",
+  "topic": "Vectors"
+ },
+ {
+  "no": 10,
+  "priority": "A",
+  "field": "Linear Algebra",
+  "topic": "Matrix = transformation"
+ },
+ {
+  "no": 11,
+  "priority": "A",
+  "field": "Linear Algebra",
+  "topic": "Matrix multiplication"
+ },
+ {
+  "no": 12,
+  "priority": "A",
+  "field": "Linear Algebra",
+  "topic": "Determinant"
+ },
+ {
+  "no": 13,
+  "priority": "A",
+  "field": "Linear Algebra",
+  "topic": "Gaussian elimination"
+ },
+ {
+  "no": 14,
+  "priority": "A",
+  "field": "Linear Algebra",
+  "topic": "Systems of linear equations"
+ },
+ {
+  "no": 15,
+  "priority": "A",
+  "field": "Linear Algebra",
+  "topic": "Dot product"
+ },
+ {
+  "no": 16,
+  "priority": "A",
+  "field": "Linear Algebra",
+  "topic": "Inverse matrix, rank, null space"
+ },
+ {
+  "no": 17,
+  "priority": "A",
+  "field": "Linear Algebra",
+  "topic": "Eigenvectors and eigenvalues"
+ },
+ {
+  "no": 18,
+  "priority": "A",
+  "field": "Linear Algebra",
+  "topic": "Change of basis"
+ },
+ {
+  "no": 19,
+  "priority": "A",
+  "field": "Probability and Statistics",
+  "topic": "Basic probability"
+ },
+ {
+  "no": 20,
+  "priority": "A",
+  "field": "Probability and Statistics",
+  "topic": "Conditional probability and Bayes"
+ },
+ {
+  "no": 21,
+  "priority": "A",
+  "field": "Probability and Statistics",
+  "topic": "Probability trees"
+ },
+ {
+  "no": 22,
+  "priority": "A",
+  "field": "Probability and Statistics",
+  "topic": "Paradoxes"
+ },
+ {
+  "no": 23,
+  "priority": "A",
+  "field": "Probability and Statistics",
+  "topic": "Distributions"
+ },
+ {
+  "no": 24,
+  "priority": "A",
+  "field": "Probability and Statistics",
+  "topic": "Central limit theorem"
+ },
+ {
+  "no": 25,
+  "priority": "A",
+  "field": "Probability and Statistics",
+  "topic": "Expected value and spread"
+ },
+ {
+  "no": 26,
+  "priority": "A",
+  "field": "Probability and Statistics",
+  "topic": "Law of large numbers"
+ },
+ {
+  "no": 27,
+  "priority": "A",
+  "field": "Probability and Statistics",
+  "topic": "π by Monte Carlo"
+ },
+ {
+  "no": 28,
+  "priority": "A",
+  "field": "Probability and Statistics",
+  "topic": "Correlation and regression"
+ },
+ {
+  "no": 29,
+  "priority": "A",
+  "field": "Probability and Statistics",
+  "topic": "Hypothesis testing"
+ },
+ {
+  "no": 30,
+  "priority": "A",
+  "field": "Probability and Statistics",
+  "topic": "Bivariate normal distribution"
+ },
+ {
+  "no": 31,
+  "priority": "A",
+  "field": "Geometry and Trigonometry",
+  "topic": "Pythagoras"
+ },
+ {
+  "no": 32,
+  "priority": "A",
+  "field": "Geometry and Trigonometry",
+  "topic": "Unit circle"
+ },
+ {
+  "no": 33,
+  "priority": "A",
+  "field": "Geometry and Trigonometry",
+  "topic": "Angles"
+ },
+ {
+  "no": 34,
+  "priority": "A",
+  "field": "Geometry and Trigonometry",
+  "topic": "Areas"
+ },
+ {
+  "no": 35,
+  "priority": "A",
+  "field": "Geometry and Trigonometry",
+  "topic": "Similarity and Thales"
+ },
+ {
+  "no": 36,
+  "priority": "A",
+  "field": "Geometry and Trigonometry",
+  "topic": "Geometric transformations"
+ },
+ {
+  "no": 37,
+  "priority": "A",
+  "field": "Geometry and Trigonometry",
+  "topic": "Conic sections (2D)"
+ },
+ {
+  "no": 38,
+  "priority": "A",
+  "field": "Geometry and Trigonometry",
+  "topic": "Law of sines and law of cosines"
+ },
+ {
+  "no": 39,
+  "priority": "A",
+  "field": "Geometry and Trigonometry",
+  "topic": "Diagonal of a box"
+ },
+ {
+  "no": 40,
+  "priority": "A",
+  "field": "Algebra and Functions",
+  "topic": "Function transformations"
+ },
+ {
+  "no": 41,
+  "priority": "A",
+  "field": "Algebra and Functions",
+  "topic": "Completing the square"
+ },
+ {
+  "no": 42,
+  "priority": "A",
+  "field": "Algebra and Functions",
+  "topic": "Polynomials"
+ },
+ {
+  "no": 43,
+  "priority": "A",
+  "field": "Algebra and Functions",
+  "topic": "Exponentials and logarithms"
+ },
+ {
+  "no": 44,
+  "priority": "A",
+  "field": "Algebra and Functions",
+  "topic": "Sequences"
+ },
+ {
+  "no": 45,
+  "priority": "A",
+  "field": "Algebra and Functions",
+  "topic": "Induction"
+ },
+ {
+  "no": 46,
+  "priority": "A",
+  "field": "Algebra and Functions",
+  "topic": "Inequalities"
+ },
+ {
+  "no": 47,
+  "priority": "A",
+  "field": "Number Theory and Discrete Mathematics",
+  "topic": "Primes"
+ },
+ {
+  "no": 48,
+  "priority": "A",
+  "field": "Number Theory and Discrete Mathematics",
+  "topic": "Greatest common divisor"
+ },
+ {
+  "no": 49,
+  "priority": "A",
+  "field": "Number Theory and Discrete Mathematics",
+  "topic": "Modular arithmetic"
+ },
+ {
+  "no": 50,
+  "priority": "A",
+  "field": "Number Theory and Discrete Mathematics",
+  "topic": "Fibonacci and the golden ratio"
+ },
+ {
+  "no": 51,
+  "priority": "A",
+  "field": "Number Theory and Discrete Mathematics",
+  "topic": "Pascal's triangle"
+ },
+ {
+  "no": 52,
+  "priority": "A",
+  "field": "Number Theory and Discrete Mathematics",
+  "topic": "Counting"
+ },
+ {
+  "no": 53,
+  "priority": "A",
+  "field": "Number Theory and Discrete Mathematics",
+  "topic": "Other"
+ },
+ {
+  "no": 54,
+  "priority": "A",
+  "field": "Number Theory and Discrete Mathematics",
+  "topic": "Euler's formula V−E+F=2"
+ },
+ {
+  "no": 55,
+  "priority": "A",
+  "field": "Complex Numbers",
+  "topic": "The complex plane"
+ },
+ {
+  "no": 56,
+  "priority": "A",
+  "field": "Complex Numbers",
+  "topic": "Euler's formula"
+ },
+ {
+  "no": 57,
+  "priority": "A",
+  "field": "Complex Numbers",
+  "topic": "The n-th roots of unity"
+ },
+ {
+  "no": 58,
+  "priority": "A",
+  "field": "Physics: Classical Mechanics",
+  "topic": "Kinematics"
+ },
+ {
+  "no": 59,
+  "priority": "A",
+  "field": "Physics: Classical Mechanics",
+  "topic": "Newton's laws"
+ },
+ {
+  "no": 60,
+  "priority": "A",
+  "field": "Physics: Classical Mechanics",
+  "topic": "Circular motion"
+ },
+ {
+  "no": 61,
+  "priority": "A",
+  "field": "Physics: Classical Mechanics",
+  "topic": "Work and energy"
+ },
+ {
+  "no": 62,
+  "priority": "A",
+  "field": "Physics: Classical Mechanics",
+  "topic": "Momentum"
+ },
+ {
+  "no": 63,
+  "priority": "A",
+  "field": "Physics: Classical Mechanics",
+  "topic": "Torque and equilibrium"
+ },
+ {
+  "no": 64,
+  "priority": "A",
+  "field": "Physics: Classical Mechanics",
+  "topic": "Oscillations"
+ },
+ {
+  "no": 65,
+  "priority": "A",
+  "field": "Physics: Classical Mechanics",
+  "topic": "Gravitation"
+ },
+ {
+  "no": 66,
+  "priority": "A",
+  "field": "Physics: Waves and Optics",
+  "topic": "Types of waves"
+ },
+ {
+  "no": 67,
+  "priority": "A",
+  "field": "Physics: Waves and Optics",
+  "topic": "Wave phenomena"
+ },
+ {
+  "no": 68,
+  "priority": "A",
+  "field": "Physics: Waves and Optics",
+  "topic": "Doppler effect"
+ },
+ {
+  "no": 69,
+  "priority": "A",
+  "field": "Physics: Waves and Optics",
+  "topic": "Interference"
+ },
+ {
+  "no": 70,
+  "priority": "A",
+  "field": "Physics: Waves and Optics",
+  "topic": "Path of light"
+ },
+ {
+  "no": 71,
+  "priority": "A",
+  "field": "Physics: Waves and Optics",
+  "topic": "Lenses and mirrors"
+ },
+ {
+  "no": 72,
+  "priority": "A",
+  "field": "Physics: Electricity and Magnetism",
+  "topic": "Electrostatics"
+ },
+ {
+  "no": 73,
+  "priority": "A",
+  "field": "Physics: Electricity and Magnetism",
+  "topic": "Circuits"
+ },
+ {
+  "no": 74,
+  "priority": "A",
+  "field": "Physics: Electricity and Magnetism",
+  "topic": "Magnetism"
+ },
+ {
+  "no": 75,
+  "priority": "A",
+  "field": "Physics: Thermodynamics",
+  "topic": "Kinetic theory"
+ },
+ {
+  "no": 76,
+  "priority": "A",
+  "field": "Physics: Thermodynamics",
+  "topic": "Gas laws"
+ },
+ {
+  "no": 77,
+  "priority": "A",
+  "field": "Physics: Thermodynamics",
+  "topic": "Speed distribution"
+ },
+ {
+  "no": 78,
+  "priority": "A",
+  "field": "Physics: Thermodynamics",
+  "topic": "Entropy"
+ },
+ {
+  "no": 79,
+  "priority": "A",
+  "field": "Physics: Thermodynamics",
+  "topic": "Heat conduction (1D)"
+ },
+ {
+  "no": 80,
+  "priority": "A",
+  "field": "Physics: Modern Physics",
+  "topic": "Special relativity"
+ },
+ {
+  "no": 81,
+  "priority": "A",
+  "field": "Physics: Modern Physics",
+  "topic": "Radioactive decay"
+ },
+ {
+  "no": 82,
+  "priority": "A",
+  "field": "Physics: Modern Physics",
+  "topic": "Bohr model"
+ },
+ {
+  "no": 83,
+  "priority": "A",
+  "field": "Physics: Modern Physics",
+  "topic": "Photoelectric effect"
+ },
+ {
+  "no": 84,
+  "priority": "A",
+  "field": "Physics: Fluids",
+  "topic": "Simple fluids"
+ },
+ {
+  "no": 85,
+  "priority": "A",
+  "field": "Algorithms and Data Structures",
+  "topic": "Searching"
+ },
+ {
+  "no": 86,
+  "priority": "A",
+  "field": "Algorithms and Data Structures",
+  "topic": "Sorting"
+ },
+ {
+  "no": 87,
+  "priority": "A",
+  "field": "Algorithms and Data Structures",
+  "topic": "Techniques"
+ },
+ {
+  "no": 88,
+  "priority": "A",
+  "field": "Algorithms and Data Structures",
+  "topic": "Data structures"
+ },
+ {
+  "no": 89,
+  "priority": "A",
+  "field": "Algorithms and Data Structures",
+  "topic": "Trees"
+ },
+ {
+  "no": 90,
+  "priority": "A",
+  "field": "Algorithms and Data Structures",
+  "topic": "Recursion"
+ },
+ {
+  "no": 91,
+  "priority": "A",
+  "field": "Algorithms and Data Structures",
+  "topic": "Graph algorithms"
+ },
+ {
+  "no": 92,
+  "priority": "A",
+  "field": "Algorithms and Data Structures",
+  "topic": "Dynamic programming"
+ },
+ {
+  "no": 93,
+  "priority": "A",
+  "field": "Algorithms and Data Structures",
+  "topic": "Complexity"
+ },
+ {
+  "no": 94,
+  "priority": "B",
+  "field": "Neural Networks and Machine Learning",
+  "topic": "Basic learning"
+ },
+ {
+  "no": 95,
+  "priority": "B",
+  "field": "Neural Networks and Machine Learning",
+  "topic": "Loss surface"
+ },
+ {
+  "no": 96,
+  "priority": "B",
+  "field": "Neural Networks and Machine Learning",
+  "topic": "Network structure"
+ },
+ {
+  "no": 97,
+  "priority": "B",
+  "field": "Neural Networks and Machine Learning",
+  "topic": "Backpropagation"
+ },
+ {
+  "no": 98,
+  "priority": "B",
+  "field": "Neural Networks and Machine Learning",
+  "topic": "Output layer"
+ },
+ {
+  "no": 99,
+  "priority": "B",
+  "field": "Neural Networks and Machine Learning",
+  "topic": "Classical methods"
+ },
+ {
+  "no": 100,
+  "priority": "B",
+  "field": "Neural Networks and Machine Learning",
+  "topic": "PCA"
+ },
+ {
+  "no": 101,
+  "priority": "B",
+  "field": "Neural Networks and Machine Learning",
+  "topic": "Overfitting"
+ },
+ {
+  "no": 102,
+  "priority": "B",
+  "field": "Neural Networks and Machine Learning",
+  "topic": "Images"
+ },
+ {
+  "no": 103,
+  "priority": "B",
+  "field": "Neural Networks and Machine Learning",
+  "topic": "Language models"
+ },
+ {
+  "no": 104,
+  "priority": "B",
+  "field": "Signal Processing and Fourier Analysis",
+  "topic": "Fourier series"
+ },
+ {
+  "no": 105,
+  "priority": "B",
+  "field": "Signal Processing and Fourier Analysis",
+  "topic": "Epicycles"
+ },
+ {
+  "no": 106,
+  "priority": "B",
+  "field": "Signal Processing and Fourier Analysis",
+  "topic": "Sampling"
+ },
+ {
+  "no": 107,
+  "priority": "B",
+  "field": "Signal Processing and Fourier Analysis",
+  "topic": "Convolution and filtering"
+ },
+ {
+  "no": 108,
+  "priority": "B",
+  "field": "Differential Equations",
+  "topic": "Direction fields"
+ },
+ {
+  "no": 109,
+  "priority": "B",
+  "field": "Differential Equations",
+  "topic": "Basic models"
+ },
+ {
+  "no": 110,
+  "priority": "B",
+  "field": "Differential Equations",
+  "topic": "Phase space"
+ },
+ {
+  "no": 111,
+  "priority": "B",
+  "field": "Differential Equations",
+  "topic": "Euler's method"
+ },
+ {
+  "no": 112,
+  "priority": "B",
+  "field": "Multivariable Calculus",
+  "topic": "Partial derivatives and the gradient"
+ },
+ {
+  "no": 113,
+  "priority": "B",
+  "field": "Numerical Analysis and Optimization",
+  "topic": "Root finding"
+ },
+ {
+  "no": 114,
+  "priority": "B",
+  "field": "Numerical Analysis and Optimization",
+  "topic": "Numerical integration"
+ },
+ {
+  "no": 115,
+  "priority": "B",
+  "field": "Numerical Analysis and Optimization",
+  "topic": "Optimization"
+ },
+ {
+  "no": 116,
+  "priority": "B",
+  "field": "Information Theory, Coding and Cryptography",
+  "topic": "Information"
+ },
+ {
+  "no": 117,
+  "priority": "B",
+  "field": "Information Theory, Coding and Cryptography",
+  "topic": "Error detection"
+ },
+ {
+  "no": 118,
+  "priority": "B",
+  "field": "Information Theory, Coding and Cryptography",
+  "topic": "Classical ciphers"
+ },
+ {
+  "no": 119,
+  "priority": "B",
+  "field": "Information Theory, Coding and Cryptography",
+  "topic": "Public key"
+ },
+ {
+  "no": 120,
+  "priority": "B",
+  "field": "Theory of Computation and Digital Logic",
+  "topic": "Logic circuits"
+ },
+ {
+  "no": 121,
+  "priority": "B",
+  "field": "Theory of Computation and Digital Logic",
+  "topic": "Number representation"
+ },
+ {
+  "no": 122,
+  "priority": "B",
+  "field": "Theory of Computation and Digital Logic",
+  "topic": "Models of computation"
+ },
+ {
+  "no": 123,
+  "priority": "B",
+  "field": "Abstract Algebra",
+  "topic": "Symmetry groups"
+ },
+ {
+  "no": 124,
+  "priority": "B",
+  "field": "Abstract Algebra",
+  "topic": "Cayley tables"
+ },
+ {
+  "no": 125,
+  "priority": "B",
+  "field": "Abstract Algebra",
+  "topic": "Cyclic groups"
+ },
+ {
+  "no": 126,
+  "priority": "B",
+  "field": "Abstract Algebra",
+  "topic": "Permutations"
+ },
+ {
+  "no": 127,
+  "priority": "B",
+  "field": "Abstract Algebra",
+  "topic": "Subgroups and Lagrange"
+ },
+ {
+  "no": 128,
+  "priority": "B",
+  "field": "Abstract Algebra",
+  "topic": "Finite fields"
+ },
+ {
+  "no": 129,
+  "priority": "B",
+  "field": "Puzzles and Recreational Mathematics",
+  "topic": "Moser's circle problem"
+ },
+ {
+  "no": 130,
+  "priority": "B",
+  "field": "Puzzles and Recreational Mathematics",
+  "topic": "The chessboard"
+ },
+ {
+  "no": 131,
+  "priority": "B",
+  "field": "Puzzles and Recreational Mathematics",
+  "topic": "Classic puzzles"
+ },
+ {
+  "no": 132,
+  "priority": "B",
+  "field": "Puzzles and Recreational Mathematics",
+  "topic": "Proofs without words"
+ },
+ {
+  "no": 133,
+  "priority": "B",
+  "field": "Computer Graphics",
+  "topic": "Bézier curves"
+ },
+ {
+  "no": 134,
+  "priority": "B",
+  "field": "Computer Graphics",
+  "topic": "Rasterization"
+ },
+ {
+  "no": 135,
+  "priority": "C",
+  "field": "Biology (Mathematical Models)",
+  "topic": "Population"
+ },
+ {
+  "no": 136,
+  "priority": "C",
+  "field": "Biology (Mathematical Models)",
+  "topic": "Predator-prey"
+ },
+ {
+  "no": 137,
+  "priority": "C",
+  "field": "Biology (Mathematical Models)",
+  "topic": "Epidemics"
+ },
+ {
+  "no": 138,
+  "priority": "C",
+  "field": "Biology (Mathematical Models)",
+  "topic": "Genetics"
+ },
+ {
+  "no": 139,
+  "priority": "C",
+  "field": "Biology (Mathematical Models)",
+  "topic": "Bioinformatics"
+ },
+ {
+  "no": 140,
+  "priority": "C",
+  "field": "Chemistry (Quantitative)",
+  "topic": "Kinetics"
+ },
+ {
+  "no": 141,
+  "priority": "C",
+  "field": "Chemistry (Quantitative)",
+  "topic": "Acids and bases"
+ },
+ {
+  "no": 142,
+  "priority": "C",
+  "field": "Chemistry (Quantitative)",
+  "topic": "Gases"
+ },
+ {
+  "no": 143,
+  "priority": "C",
+  "field": "Chemistry (Quantitative)",
+  "topic": "Pharmacokinetics"
+ },
+ {
+  "no": 144,
+  "priority": "C",
+  "field": "Engineering",
+  "topic": "Control"
+ },
+ {
+  "no": 145,
+  "priority": "C",
+  "field": "Engineering",
+  "topic": "Statics"
+ },
+ {
+  "no": 146,
+  "priority": "C",
+  "field": "Engineering",
+  "topic": "Mechanisms"
+ },
+ {
+  "no": 147,
+  "priority": "C",
+  "field": "Engineering",
+  "topic": "Electrical"
+ },
+ {
+  "no": 148,
+  "priority": "C",
+  "field": "Economics and Game Theory",
+  "topic": "Money and markets"
+ },
+ {
+  "no": 149,
+  "priority": "C",
+  "field": "Economics and Game Theory",
+  "topic": "Game theory"
+ },
+ {
+  "no": 150,
+  "priority": "C",
+  "field": "Economics and Game Theory",
+  "topic": "Decision making"
+ },
+ {
+  "no": 151,
+  "priority": "D",
+  "field": "Linear Algebra",
+  "topic": "3D transformations"
+ },
+ {
+  "no": 152,
+  "priority": "D",
+  "field": "Linear Algebra",
+  "topic": "Cross product"
+ },
+ {
+  "no": 153,
+  "priority": "D",
+  "field": "Linear Algebra",
+  "topic": "3×3 determinant"
+ },
+ {
+  "no": 154,
+  "priority": "D",
+  "field": "Linear Algebra",
+  "topic": "Planes"
+ },
+ {
+  "no": 155,
+  "priority": "D",
+  "field": "Multivariable Calculus",
+  "topic": "Surfaces"
+ },
+ {
+  "no": 156,
+  "priority": "D",
+  "field": "Multivariable Calculus",
+  "topic": "Multiple integrals"
+ },
+ {
+  "no": 157,
+  "priority": "D",
+  "field": "Calculus",
+  "topic": "Solids of revolution"
+ },
+ {
+  "no": 158,
+  "priority": "D",
+  "field": "Multivariable Calculus",
+  "topic": "Vector calculus"
+ },
+ {
+  "no": 159,
+  "priority": "D",
+  "field": "Geometry and Trigonometry",
+  "topic": "Solids"
+ },
+ {
+  "no": 160,
+  "priority": "D",
+  "field": "Geometry and Trigonometry",
+  "topic": "Surface area of a sphere"
+ },
+ {
+  "no": 161,
+  "priority": "D",
+  "field": "Physics: Electricity and Magnetism",
+  "topic": "Electromagnetic waves"
+ },
+ {
+  "no": 162,
+  "priority": "D",
+  "field": "Physics: Classical Mechanics",
+  "topic": "Angular momentum"
+ },
+ {
+  "no": 163,
+  "priority": "D",
+  "field": "Abstract Algebra",
+  "topic": "Rubik's cube"
+ },
+ {
+  "no": 164,
+  "priority": "D",
+  "field": "Dynamical Systems",
+  "topic": "Lorenz attractor"
+ },
+ {
+  "no": 165,
+  "priority": "D",
+  "field": "Other",
+  "topic": "Quaternions, crystal structures"
+ }
+]
