@@ -8,20 +8,83 @@ How it works, in full: `ARCHITECTURE.md`. The test books and the 165 scope topic
 
 ## Install
 
+What must be on the computer:
+
+| What | Why | How to check |
+|---|---|---|
+| Python 3.12 or newer | irbench itself | `python3 --version` |
+| poppler (`pdftotext`, `pdfinfo`, `pdftoppm`) | reading the PDFs | `pdftotext -v` |
+| `claude`, logged in | generation, dedup, probe; irpipe uses it too | `claude -p "hi"` answers |
+| `codex`, logged in (optional) | writes half of the concepts | `codex login`, then `codex exec "hi"` answers |
+| irpipe in `../IR-image-pipeline-1.0` | the measured pipeline | `../IR-image-pipeline-1.0/.venv/bin/irpipe --help` |
+| `OPENROUTER_API_KEY` (optional) | the judge, fact-check, second reference | `echo ${OPENROUTER_API_KEY:+set}` |
+| Google Chrome or Chromium (optional) | only to build the chess book B41 | `google-chrome --version` |
+
 ```bash
 python3 -m venv .venv
 env -u PYTHONPATH .venv/bin/pip install -e '.[dev]'
-export OPENROUTER_API_KEY=...        # for the judge and the second-family checks
+(cd ../IR-image-pipeline-1.0 && make venv)   # irpipe, once (see its README)
+export OPENROUTER_API_KEY=...                # in each new terminal; never write it into a file
 ```
 
-- The `claude` command must be installed and logged in (`claude -p` uses the subscription).
-- The `codex` command must be installed and logged in (`codex exec` uses the ChatGPT
-  subscription). By default it writes half of the concepts. If `codex` is not installed or not
-  logged in, Claude writes everything; nothing else needs to change.
-- `pdftotext`, `pdfinfo` and `pdftoppm` (poppler) are needed.
+- Without `codex` (not installed or not logged in), Claude writes every concept; nothing else
+  needs to change.
+- Without `OPENROUTER_API_KEY`, the four judge steps (fact-check, bias, evaluate,
+  validate-judge) are skipped; everything else runs. You can run them later (step 5 below).
+- irpipe somewhere else: change `[irpipe] folder` in `irbench.toml`.
 - On the first run the embedding model (BAAI/bge-small-en-v1.5) is downloaded to `.cache/fastembed/`.
 - Run commands with `./irbench.sh`. It clears `PYTHONPATH`, so packages on it (such as ROS's) do
   not shadow the venv's.
+
+## Do everything yourself, step by step
+
+**1. Get the books** (all test books, about 1.3 GB; the big test uses about 600 MB of them):
+
+```bash
+bash scripts/download_books.sh
+```
+
+**2. A quick test** (about 10 minutes; 13 sections, 4 concepts, 12 pipeline runs):
+
+```bash
+./irbench.sh start --folder books/big-test --name quick-test \
+    --sample-chunks 13 --max-concepts 4 --aspect 16:9 --run-jobs 6 --yes
+```
+
+`--sample-chunks 13` writes concepts from only 13 sections (one per book) instead of all 1306.
+
+**3. Look at the results** in `studies/quick-test/`:
+
+- `report/index.html`: the report (summary, coverage, breakdowns, galleries with every prompt,
+  image and hidden answer key).
+- `report/review.html`: the images one by one, for your own pass/fail (section "Reviewing").
+- `concepts.csv` and `prompts.csv`: every concept and prompt, with the model that wrote it.
+- `errors.csv`: what failed and why. `./irbench.sh status --study quick-test`: what is done.
+
+**4. Review the images yourselves**: see "Reviewing the images one by one" below.
+
+**5. If the judge steps were skipped** (no key at the time), set the key and run them:
+
+```bash
+export OPENROUTER_API_KEY=...
+for step in fact-check bias evaluate validate-judge report; do ./irbench.sh $step --study quick-test; done
+```
+
+**6. The big test** (all 1306 sections of the 13 books):
+
+```bash
+./irbench.sh start --folder books/big-test --name big-test --max-concepts 200 --run-jobs 6
+```
+
+- Writing the concepts: about 650 Claude and 650 Codex calls, roughly 3–4 hours.
+- Each selected concept is 6 pipeline runs (L1, L2, L3 × 9:16 and 16:9). In the quick test a run
+  took about 2 minutes, so 200 concepts = 1200 runs, about 7 hours with 6 at once.
+  `--aspect 16:9` halves it.
+- Before the pipeline run it shows the number of jobs and asks. If a limit stops it, run the
+  same command later: it resumes where it stopped.
+- The field list has no Operating Systems, Computer Networks or cell biology field; in the quick
+  test 29% of the concepts went to "Other" for that reason. To give them their own field, add it
+  before the big test: `./irbench.sh add-field "Operating Systems"`.
 
 ## Start
 
@@ -35,8 +98,9 @@ export OPENROUTER_API_KEY=...        # for the judge and the second-family check
 4. Every step runs in order. Before the pipeline run, it shows the number of jobs and asks.
 
 Flags: `--folder`, `--name`, `--max-concepts N`, `--model`, `--backend claude|codex|split`,
-`--codex-share 0.5`, `--aspect 9:16,16:9`, `--repeats N`, `--stop-after <step>`, `--yes` (ask
-nothing).
+`--codex-share 0.5`, `--aspect 9:16,16:9`, `--repeats N`, `--run-jobs N` (pipeline runs at
+once), `--sample-chunks N` (quick study: only N sections, one per book), `--stop-after <step>`,
+`--yes` (ask nothing).
 
 The study is written to `studies/<name>/`. If it stops, the same command resumes where it stopped.
 
@@ -85,9 +149,9 @@ agreement with the judge and between the two reviewers (Cohen's kappa).
 - Splitting the generation between Claude and Codex (`generator.backend = "split"`, the default)
   spares the Claude limit. If one of them hits its limit (or is not installed or not logged
   in), the other takes its chunks. `prompts.csv` (`generator_model`) and the report show which
-  model wrote each prompt. `dedup`
-  and the number check can move to Codex too: set `backend = "codex"` in their section. The
-  pipeline run (irpipe) always uses Claude: Codex cannot take that part.
+  model wrote each prompt. `dedup` and the number check can move to Codex too: set
+  `backend = "codex"` in their section. The pipeline run (irpipe) always uses Claude: Codex
+  cannot take that part.
 - When a limit is reached, the step stops. Run the same command later. Runs that failed for a
   limit are tried again.
 - irpipe is never changed. Only its command line is called. Its intermediate outputs are deleted;
@@ -104,10 +168,10 @@ must be downloaded by hand (B05, B06, B07, B19, B35); their file names are in `b
 **The big test set** (`books/big-test/`, links into `books/pdf/`): 13 books the team can judge
 itself: computer engineering (B09, B15, B16, B17, B25, B26, B36 to B39), high-school biology and
 chemistry (B40, B31) and chess (B41). See `book_list_decisions.md` section 10. It gives 1306
-chunks. Start it with `./irbench.sh start --folder books/big-test`.
+chunks. How to run it: step 6 above.
 
-The trial study `studies/trial` (2 books, 2 concepts, 6 real irpipe runs) shows what a finished
-study looks like: open `studies/trial/report/index.html`.
+`studies/` is not in git: every study stays on the computer that ran it. Share a study by
+copying its folder.
 
 ## Tests
 
@@ -115,5 +179,5 @@ study looks like: open `studies/trial/report/index.html`.
 env -u PYTHONPATH .venv/bin/python -m pytest
 ```
 
-The tests run the whole chain with a fake `claude`, a fake irpipe and a fake OpenRouter server.
-They make no real calls.
+The tests run the whole chain with a fake `claude`, a fake `codex`, a fake irpipe and a fake
+OpenRouter server. They make no real calls.
