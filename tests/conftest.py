@@ -1,4 +1,5 @@
-"""Shared test helpers: a study in a temporary folder, a fake OpenRouter, a fake claude, a fake irpipe."""
+"""Shared test helpers: a study in a temporary folder, a fake OpenRouter, a fake claude, a fake codex,
+a fake irpipe."""
 
 from __future__ import annotations
 
@@ -111,6 +112,11 @@ import json, sys
 args = sys.argv[1:]
 schema = json.loads(args[args.index("--json-schema") + 1])
 sys.stdin.read()
+from pathlib import Path
+if Path(__file__).with_name("claude.limit").exists():
+    print(json.dumps({{"type": "result", "subtype": "error", "is_error": True,
+                      "result": "Claude AI usage limit reached|1765000000"}}))
+    sys.exit(1)
 def make(s):
     t = s.get("type")
     if "enum" in s: return s["enum"][0]
@@ -129,9 +135,52 @@ print(json.dumps({{"type": "result", "subtype": "success", "is_error": False, "r
 @pytest.fixture
 def fake_claude(tmp_path: Path, monkeypatch) -> Path:
     folder = tmp_path / "bin"
-    folder.mkdir()
+    folder.mkdir(exist_ok=True)
     script = folder / "claude"
     script.write_text(FAKE_CLAUDE.format(python=sys.executable))
+    script.chmod(script.stat().st_mode | stat.S_IEXEC)
+    monkeypatch.setenv("PATH", f"{folder}{os.pathsep}{os.environ['PATH']}")
+    return script
+
+
+FAKE_CODEX = r'''#!{python}
+"""A stand-in for `codex exec`: answers --output-schema with a small valid object in the -o file."""
+import json, sys
+from pathlib import Path
+args = sys.argv[1:]
+assert args[0] == "exec" and args[-1] == "-", args
+schema = json.loads(Path(args[args.index("--output-schema") + 1]).read_text())
+out_file = Path(args[args.index("-o") + 1])
+sys.stdin.read()
+if Path(__file__).with_name("codex.nologin").exists():
+    print("Error: Not logged in. Run `codex login` or set CODEX_API_KEY.", file=sys.stderr)
+    sys.exit(1)
+print(json.dumps({{"type": "thread.started", "thread_id": "t"}}))
+if Path(__file__).with_name("codex.limit").exists():
+    print(json.dumps({{"type": "error", "message": "You've hit your usage limit. Try again at 3:05 PM."}}))
+    print(json.dumps({{"type": "turn.failed", "error": {{"message": "You've hit your usage limit."}}}}))
+    sys.exit(1)
+def make(s):
+    t = s.get("type")
+    if "enum" in s: return s["enum"][0]
+    if t == "object": return {{k: make(v) for k, v in s.get("properties", {{}}).items() if k in s.get("required", [])}}
+    if t == "array": return []
+    if t == "string": return ""
+    if t == "boolean": return False
+    if t == "integer": return 0
+    return None
+out_file.write_text(json.dumps(make(schema)))
+print(json.dumps({{"type": "item.completed", "item": {{"type": "agent_message", "text": out_file.read_text()}}}}))
+print(json.dumps({{"type": "turn.completed", "usage": {{"input_tokens": 10, "output_tokens": 5}}}}))
+'''
+
+
+@pytest.fixture
+def fake_codex(tmp_path: Path, monkeypatch) -> Path:
+    folder = tmp_path / "bin"
+    folder.mkdir(exist_ok=True)
+    script = folder / "codex"
+    script.write_text(FAKE_CODEX.format(python=sys.executable))
     script.chmod(script.stat().st_mode | stat.S_IEXEC)
     monkeypatch.setenv("PATH", f"{folder}{os.pathsep}{os.environ['PATH']}")
     return script

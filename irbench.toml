@@ -7,25 +7,34 @@ command = ".venv/bin/irpipe"          # relative to folder
 timeout_s = 1500                      # one `irpipe lesson` run
 platform = ""                         # irpipe --platform; "" = not given
 
-[generator]                           # concept and prompt generation (claude -p)
-model = "claude-sonnet-5-5"
+[generator]                           # concept and prompt generation
+backend = "split"                     # who writes: "claude" (claude -p), "codex" (codex exec) or "split"
+codex_share = 0.5                     # with "split": the share of chunks Codex writes (fixed by chunk id)
+fallback = true                       # a backend that hits its limit hands its chunks to the other
+model = "claude-sonnet-5-5"           # the Claude model
 effort = ""                           # "" = the model's default
 max_concepts_per_chunk = 5            # concepts one chunk (section) may give
 max_chunk_chars = 60000               # longer chunks are split
 timeout_s = 900                       # one claude -p call (also used by every other claude -p step)
-jobs = 4                              # claude -p calls at once (also numbers and probe)
+jobs = 4                              # calls at once per backend ("split" runs twice this); also numbers and probe
 
-[dedup]                               # duplicate decisions, name joining, scope mapping (claude -p)
+[codex]                               # OpenAI models through `codex exec` (the ChatGPT subscription)
+model = "gpt-6.2-sol"                 # any step's codex_model overrides it
+effort = "medium"                     # low, medium, high, xhigh; any step's codex_effort overrides it
+
+[dedup]                               # duplicate decisions, name joining, scope mapping
+backend = "claude"                    # "claude" or "codex"
 model = "claude-haiku-5-5"
 jobs = 8                              # fields handled at once; inside a field it goes one by one
 
-[numbers]                             # L3 numbers checked against page images (claude -p with images)
+[numbers]                             # L3 numbers checked against page images (model with images)
+backend = "claude"                    # "claude" or "codex"
 model = "claude-sonnet-5-5"
 
 [selection]
 max_concepts = false                  # false = no limit; `irbench start --max-concepts N` sets it
 
-[probe]                               # the "default" probe: what a Claude model would show from L1 alone
+[probe]                               # the "default" probe: what a Claude model would show from L1 alone (always claude -p)
 model = "claude-haiku-5-5"
 batch = 10                            # L1 requests per call
 

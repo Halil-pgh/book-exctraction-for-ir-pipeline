@@ -22,6 +22,8 @@ import numpy as np
 from irbench import embed
 from irbench.concepts import concepts, name_map, unique, write_tables
 from irbench.llm.claude import ClaudeCLI, ClaudeError
+from irbench.llm.clients import cli
+from irbench.llm.codex import CodexCLI
 from irbench.parallel import Stop
 from irbench.store import Study, now, read_json, write_json
 from irbench.taxonomy import load_scope
@@ -100,7 +102,7 @@ def groups_of(names: list[str], vectors: np.ndarray, threshold: float) -> list[l
     return list(comps.values())
 
 
-def _ask_names(client: ClaudeCLI, study: Study, field: str, kind: str, group: list[str]) -> dict[str, str]:
+def _ask_names(client: ClaudeCLI | CodexCLI, study: Study, field: str, kind: str, group: list[str]) -> dict[str, str]:
     key = hashlib.sha1(json.dumps([field, kind, sorted(group)]).encode()).hexdigest()[:16]
     path = study.raw(STEP, key)
     if path.exists():
@@ -112,8 +114,8 @@ def _ask_names(client: ClaudeCLI, study: Study, field: str, kind: str, group: li
     try:
         answer = client.json(SYSTEM_NAMES, prompt, SCHEMA_NAMES)
     except ClaudeError as exc:
-        if exc.limit:
-            raise Stop(f"claude -p limit: {exc}") from None
+        if exc.limit or exc.unavailable:
+            raise Stop(f"{client.name}: {exc}") from None
         study.error(STEP, key, str(exc))
         return {n: n for n in group}
     mapping = {n: n for n in group}
@@ -132,8 +134,7 @@ def join_names(study: Study, say: Callable[[str], None] = print) -> None:
     if not items:
         say("names: no concepts (run dedup first)")
         return
-    client = ClaudeCLI(model=settings.get("dedup.model", "claude-haiku-5-5"),
-                       timeout=float(settings.get("generator.timeout_s", 900)))  # fmt: skip
+    client = cli(settings, "dedup", default_model="claude-haiku-5-5")
     embedder = embed.for_study(study)
     rows: list[dict[str, Any]] = []
     by_field: dict[str, list[dict[str, Any]]] = defaultdict(list)
@@ -164,8 +165,7 @@ def join_names(study: Study, say: Callable[[str], None] = print) -> None:
 
 def scope_step(study: Study, say: Callable[[str], None] = print) -> None:
     """scope_no for the selected concepts (run after the selection)."""
-    client = ClaudeCLI(model=study.settings.get("dedup.model", "claude-haiku-5-5"),
-                       timeout=float(study.settings.get("generator.timeout_s", 900)))  # fmt: skip
+    client = cli(study.settings, "dedup", default_model="claude-haiku-5-5")
     map_scope(study, client, say)
     write_tables(study)
 
@@ -186,7 +186,7 @@ def _join(client, study, embedder, field, kind, names) -> dict[str, tuple[str, s
     return out
 
 
-def map_scope(study: Study, client: ClaudeCLI, say: Callable[[str], None] = print) -> None:
+def map_scope(study: Study, client: ClaudeCLI | CodexCLI, say: Callable[[str], None] = print) -> None:
     scope = load_scope()
     if not scope:
         say("scope: no scope_list.json; scope_no stays empty")
@@ -207,7 +207,7 @@ def map_scope(study: Study, client: ClaudeCLI, say: Callable[[str], None] = prin
         try:
             answer = client.json(SYSTEM_SCOPE, prompt, SCHEMA_SCOPE)
         except ClaudeError as exc:
-            if exc.limit:
+            if exc.limit or exc.unavailable:
                 say(f"scope stopped: {exc}")
                 break
             study.error(STEP, f"scope-{start}", str(exc))

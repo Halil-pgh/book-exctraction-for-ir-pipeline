@@ -166,7 +166,7 @@ def write_tables(study: Study) -> list[dict[str, Any]]:
     selected = [r for r in rows if r["selected"]]
     prompts = [
         {"prompt_id": f"{r['concept_id']}-{level}", "concept_id": r["concept_id"], "level": level,
-         "prompt": prompt_text(r, level)}
+         "prompt": prompt_text(r, level), "generator_model": r.get("model", "")}
         for r in selected for level in LEVELS
     ]  # fmt: skip
     study.table("prompts").write(prompts)

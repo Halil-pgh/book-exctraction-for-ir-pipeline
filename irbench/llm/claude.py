@@ -26,14 +26,18 @@ from irbench.llm.jsonx import JSONNotFound, extract
 COMMAND = "claude"
 KEPT_ENVIRONMENT = ("PATH", "HOME", "USER", "LANG", "LC_ALL", "XDG_CONFIG_HOME")
 LIMIT_WORDS = ("usage limit", "rate limit", "limit reached", "overloaded", "429", "quota")
+# Error words that mean the command cannot be used at all on this machine (not logged in).
+UNAVAILABLE_WORDS = ("not logged in", "/login", "codex login", "invalid api key", "unauthorized", "401")
 
 
 class ClaudeError(RuntimeError):
-    """The call failed; ``limit`` is True when the subscription's limit looks reached."""
+    """The call failed. ``limit``: the subscription's limit looks reached. ``unavailable``: the
+    command is not installed or not logged in, so no call of it can work."""
 
-    def __init__(self, message: str, limit: bool = False):
+    def __init__(self, message: str, limit: bool = False, unavailable: bool = False):
         super().__init__(message)
         self.limit = limit
+        self.unavailable = unavailable
 
 
 @dataclass
@@ -49,6 +53,10 @@ class ClaudeCLI:
     model: str
     effort: str = ""
     timeout: float = 900
+    name: str = "claude"
+
+    def installed(self) -> bool:
+        return shutil.which(COMMAND) is not None
 
     def json(self, system: str, prompt: str, schema: dict[str, Any]) -> Answer:
         """One prompt in, one JSON object (following ``schema``) out."""
@@ -63,7 +71,7 @@ class ClaudeCLI:
         self, system: str, schema: dict[str, Any], stdin: str, images: list[Path] | None
     ) -> Answer:
         if shutil.which(COMMAND) is None:
-            raise ClaudeError(f"'{COMMAND}' is not installed or not on PATH")
+            raise ClaudeError(f"'{COMMAND}' is not installed or not on PATH", unavailable=True)
         with tempfile.TemporaryDirectory(prefix="irbench-llm-") as folder:
             system_file = Path(folder) / "system.md"
             system_file.write_text(system, encoding="utf-8")
@@ -134,10 +142,12 @@ def parse_result(
 ) -> Answer:
     if data is None:
         said = " / ".join((stderr or stdout).strip().splitlines()[-3:]) or "no output"
-        raise ClaudeError(f"claude -p failed (exit {returncode}): {said}", limit=_is_limit(said))
+        raise ClaudeError(f"claude -p failed (exit {returncode}): {said}", limit=_is_limit(said),
+                          unavailable=_is_unavailable(said))
     if data.get("is_error") or data.get("subtype") != "success":
         detail = str(data.get("result") or data.get("api_error_status") or data.get("subtype"))
-        raise ClaudeError(f"the model answered with an error: {detail}", limit=_is_limit(detail))
+        raise ClaudeError(f"the model answered with an error: {detail}", limit=_is_limit(detail),
+                          unavailable=_is_unavailable(detail))
     text = data.get("result") if isinstance(data.get("result"), str) else ""
     structured = data.get("structured_output")
     if structured is None:
@@ -158,3 +168,8 @@ def parse_result(
 def _is_limit(text: str) -> bool:
     low = text.lower()
     return any(word in low for word in LIMIT_WORDS)
+
+
+def _is_unavailable(text: str) -> bool:
+    low = text.lower()
+    return any(word in low for word in UNAVAILABLE_WORDS)

@@ -99,6 +99,7 @@ def test_whole_chain(prepared: Study):
     prompts = study.table("prompts").read()
     assert len(prompts) == 9 and {p["level"] for p in prompts} == {"L1", "L2", "L3"}
     assert all(p["prompt"] for p in prompts)
+    assert {p["generator_model"] for p in prompts} == {"test"}
     refs = read_jsonl(study.path("references.jsonl"))
     assert len(refs) == 3 and "expected_items" in refs[0]
     audit(study, say)
@@ -131,6 +132,10 @@ def test_whole_chain(prepared: Study):
     page = write_report(study, say)
     text = page.read_text(encoding="utf-8")
     assert "Concept coverage" in text and "Judge validation" in text
+    assert "Prompt writer (generator model)" in text and "Selected concepts by prompt writer" in text
+    assert "prompts written by test" in "".join(
+        f.read_text(encoding="utf-8") for f in study.path("report", "gallery").glob("*.html"))
+    assert "generator_model" not in (study.path("report", "review.html")).read_text(encoding="utf-8")
     assert (study.path("report", "review.html")).exists()
     review = study.root / "human.csv.in"
     with review.open("w", newline="", encoding="utf-8") as handle:

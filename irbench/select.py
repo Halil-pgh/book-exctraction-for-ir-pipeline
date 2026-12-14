@@ -23,7 +23,8 @@ from typing import Any
 
 from irbench import checks, pdftext
 from irbench.concepts import concepts, write_tables
-from irbench.llm.claude import ClaudeCLI, ClaudeError
+from irbench.llm.claude import ClaudeError
+from irbench.llm.clients import cli
 from irbench.parallel import Progress, Stop, run_all
 from irbench.store import Study, now, write_json
 
@@ -134,8 +135,7 @@ def select(study: Study, limit: int | None, say: Callable[[str], None] = print) 
 def verify_numbers(study: Study, say: Callable[[str], None] = print) -> str | None:
     rows = [r for r in concepts(study) if r["selected"] and not study.raw_done(STEP_NUMBERS, r["concept_id"])]
     books = {b["book_id"]: b for b in study.table("books").read()}
-    client = ClaudeCLI(model=study.settings.get("numbers.model", study.settings.get("generator.model", "")),
-                       timeout=float(study.settings.get("generator.timeout_s", 900)))  # fmt: skip
+    client = cli(study.settings, "numbers", default_model=study.settings.get("generator.model", ""))
     from irbench.prepare import page_texts
 
     texts: dict[str, list[str]] = {}
@@ -166,8 +166,8 @@ def verify_numbers(study: Study, say: Callable[[str], None] = print) -> str | No
         try:
             answer = client.json_with_images(SYSTEM_NUMBERS, prompt, images, SCHEMA_NUMBERS)
         except ClaudeError as exc:
-            if exc.limit:
-                raise Stop(f"claude -p limit: {exc}") from None
+            if exc.limit or exc.unavailable:
+                raise Stop(f"{client.name}: {exc}") from None
             study.error(STEP_NUMBERS, kid, str(exc))
             return False
         data = answer.data

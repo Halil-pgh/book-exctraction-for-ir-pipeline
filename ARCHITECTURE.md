@@ -58,6 +58,7 @@ Taken by the team on 12 December 2026.
 | Prompt kind | A student's "I didn't understand" request, in English. |
 | Levels | L1, L2 and L3 for every concept. |
 | Generator | `claude -p` (the team's subscription). The model is a setting. |
+| Generator, 14 Dec | Split between `claude -p` and `codex exec` (the team's ChatGPT subscription) to spare the Claude limit: each chunk goes to one of them by its id; a backend at its limit hands its chunks to the other (sections 6.2, 8). |
 | Measured entry point | `irpipe lesson "<prompt>" --frames 1` |
 | Aspect ratios | Both 9:16 and 16:9. |
 | Language | English only (`--lang en`). |
@@ -103,6 +104,10 @@ Three kinds of work:
 - **`claude -p` calls** (subscription): generation, dedup, names, L3 number check, scope mapping,
   probe. Claude is the same family as the measured pipeline, so nothing that *scores* the
   pipeline uses Claude.
+- **`codex exec` calls** (the ChatGPT subscription, OpenAI models): by default half of the
+  generation (`generator.backend = "split"`); dedup, names and the number check can be moved to
+  it too (`<step>.backend = "codex"`). The probe always stays on Claude: it measures Claude's
+  default.
 - **OpenRouter calls** (pay per token, a second model family): fact-check, second reference,
   judge, judge validation, pairwise comparison.
 
@@ -270,15 +275,31 @@ Measured on the 28 test PDFs: 4050 chunks, 3249 used, median 7156 characters.
 
 Code: `generate.py`, `checks.py`, `system_prompts/generator_v1.md`.
 
-One `claude -p` call per usable chunk. Chunks are independent, so they run in parallel
-(`generator.jobs`, default 4). The input is:
+One model call per usable chunk. Chunks are independent, so they run in parallel
+(`generator.jobs` per backend, default 4). Who writes is `generator.backend`:
+
+- `claude`: `claude -p` with `generator.model` (Sonnet).
+- `codex`: `codex exec` with `codex.model` (gpt-6.2-sol, effort medium).
+- `split` (default): each chunk goes to one of them, by a hash of its chunk id
+  (`generator.codex_share` of the chunks to Codex, default 0.5). A rerun picks the same.
+
+With `generator.fallback` (default true) a backend that hits its subscription limit, or cannot
+be used at all (the command is not installed, or not logged in), hands the rest of its chunks
+to the other one; so a machine without Codex simply writes everything with Claude. The step
+stops only when neither can write. The raw file records `backend` and `model`; `concepts.csv`
+(`model`) and `prompts.csv` (`generator_model`) carry it, and the report breaks the pass rate
+down by it (section 6.12). Both get the same system prompt, input and JSON schema.
+On a trial chunk (Think DSP, "Sounds and signals") Codex gave the same five concepts as Claude,
+all passing the checks, in 70 s against Claude's ~35 s.
+
+The input is:
 
 1. The system prompt `generator_v1.md` (versioned).
 2. Book title and author, chapter and section titles, page range.
 3. The field list from `taxonomy.json`.
 4. The chunk's clean text with page marks.
 
-The answer must follow a JSON schema (`claude -p --json-schema`): at most 5 concepts, each with
+The answer must follow a JSON schema (`claude -p --json-schema`, `codex exec --output-schema`): at most 5 concepts, each with
 these fields:
 
 | Field | What |
@@ -662,12 +683,16 @@ was asked).
 
 `report/index.html` contains:
 
-1. Summary: books, chunks, rejected, duplicates, concepts, prompts, job statuses, errors, and the
-   cost of every step (claude -p as the API price equivalent paid by the subscription,
-   OpenRouter as the real price, irpipe as it reports).
+1. Summary: books, chunks, rejected, duplicates, concepts, prompts, selected concepts per prompt
+   writer (generator model), job statuses, errors, and the cost of every step (claude -p as the
+   API price equivalent paid by the subscription, OpenRouter as the real price, irpipe as it
+   reports; Codex gives no price, so its token counts are shown instead).
+   The gallery shows the writer of each concept. The human review page does not: reviewers judge
+   the picture without knowing which model wrote the request, so the Claude/Codex comparison
+   stays blind.
 2. For each run: coverage shares with 95% bootstrap intervals (2000 resamples), the "ignores the
    request" share, breakdowns of the pass rate per level and aspect (by field, default
-   similarity, static/stepwise, L3 number check, fact-check, book), error tags, and the
+   similarity, static/stepwise, L3 number check, fact-check, book, prompt writer), error tags, and the
    field → topic → subtopic tree with Full / Partial / None counts. Fields with no concept in the
    books are listed too: they are content gaps.
 3. Version comparison when there are two or more runs: paired difference of pass rates with a
@@ -728,7 +753,7 @@ Ids do not change when a study is run again, and they show where a concept came 
 | `duplicates.csv` | candidate_id, candidate_concept, candidate_L2, duplicate_of, similarity, reason, date |
 | `name_mapping.csv` | field, kind (topic/subtopic), parent_common_name, source_name, common_name, method (alone/model), date |
 | `concepts.csv` | concept_id, book_id, chunk_id, field, field_proposal, topic, subtopic, topic_source, subtopic_source, concept, scope_no, source_pages, L3_source_pages, is_static, order, selected, selection_note, numbers_check, fact_check, default_similarity, system_prompt_version, model, created_at |
-| `prompts.csv` | prompt_id, concept_id, level, prompt |
+| `prompts.csv` | prompt_id, concept_id, level, prompt, generator_model (the model that wrote the concept; L1 is a template around its concept name) |
 | `fact_check.csv` | concept_id, kind, statement, verdict, reason, model, date |
 | `runs.csv` | run_id, pipeline_label, adapter, parameters, date |
 | `images.csv` | image_id, prompt_id, concept_id, level, aspect, run_id, repeat_no, frame_no, frame_count, pipeline_label, file_path, seconds, status, exit_code, created_at |
@@ -742,7 +767,7 @@ Ids do not change when a study is run again, and they show where a concept came 
 
 | Step | Model | Through |
 |---|---|---|
-| generate | claude-sonnet-5-5 | `claude -p` |
+| generate | claude-sonnet-5-5 and gpt-6.2-sol (effort medium), split by chunk | `claude -p` and `codex exec` |
 | L3 number check | claude-sonnet-5-5 (with page images) | `claude -p` |
 | dedup, names, scope mapping | claude-haiku-5-5 | `claude -p` |
 | probe | claude-haiku-5-5 | `claude -p` |
@@ -759,6 +784,15 @@ session, the slash commands off; it runs in an empty temporary folder with a sma
 from a file, and `--json-schema` makes the answer structured. Pictures go in through
 `--input-format stream-json` as image blocks. Nothing of the project reaches the model but what
 is sent.
+
+**How `codex exec` is called** (`llm/codex.py`): `--ephemeral` (no saved session),
+`--ignore-user-config`, `--ignore-rules`, a read-only sandbox, approvals off, web search and the
+extra tools (apps, browser, computer use, image generation) off, in an empty temporary folder
+with a small environment. Our system prompt replaces Codex's own agent instructions
+(`model_instructions_file`); this also cuts the fixed cost of a call from ~15k to ~6k input
+tokens. `--output-schema` makes the answer structured, `-o` writes the last message, `--json`
+gives the token usage. Pictures go in with `--image`. Codex reports tokens, not a price, so
+`cost_usd` stays empty for its calls. A "usage limit" message counts as a limit, as for Claude.
 
 **How OpenRouter is called** (`llm/openrouter.py`): the chat completions API through `urllib`,
 `temperature = 0`, `response_format = json_object`, usage with cost included. Retries with
@@ -808,6 +842,10 @@ in order of importance:
    (Qwen); the same pictures are scored against both. The report shows both pass rates, their
    paired difference with a 95% interval, and the share of identical verdicts.
 6. **The judge is of another family** (Qwen3-VL). This matters more than the generator's family.
+6b. **Half of the prompts are written by another family** (since 14 December 2026, Codex /
+   OpenAI in split mode). The `model` column of `concepts.csv` says who wrote each concept, so
+   pass rates can be compared between Claude-written and Codex-written prompts. A gap there is a
+   direct measure of the same-family effect.
 7. **The fact-check is of another family**, so a wrong fact in a Claude reference is flagged.
 8. **Humans check the pictures** one by one (the review page), and the report shows how often
    they agree with the judge.
@@ -820,10 +858,13 @@ in order of importance:
   again, and nothing is paid twice.
 - **Errors.** Failed calls are written to `errors.csv` (time, step, key, error, detail) and are
   tried again on the next run of the step (pipeline failures only with `--retry-failed`).
-- **Limits.** A `claude -p` answer that looks like a usage limit stops the step with a message
-  (exit code 3). Three pipeline jobs deferred for a limit in a row stop the run.
+- **Limits.** A `claude -p` or `codex exec` answer that looks like a usage limit stops the step
+  with a message (exit code 3). In `generate` the other backend first takes over
+  (`generator.fallback`); the step stops only when both are at their limit. Three pipeline jobs deferred for a limit in a row stop the run.
 - **One process per study.** A `.lock` file with the process id prevents two irbench processes
   from working on the same study.
+- **A backend that cannot be used** (not installed, not logged in): `generate` hands its chunks to
+  the other one; any other step stops with the reason.
 - **Generation and pipeline runs share the subscription.** Do not run them at the same time.
 - **Parallel work** uses a thread pool (`parallel.run_all`) with progress lines; a `Stop`
   raised by any job ends the pool cleanly.
@@ -844,16 +885,23 @@ in order of importance:
 | | `command` | `.venv/bin/irpipe` | relative to folder |
 | | `timeout_s` | 1500 | one irpipe run |
 | | `platform` | `""` | irpipe `--platform`, not given by default |
-| `generator` | `model` | claude-sonnet-5-5 | |
+| `generator` | `backend` | split | claude, codex or split |
+| | `codex_share` | 0.5 | with split: share of chunks to Codex, fixed by chunk id |
+| | `fallback` | true | a backend at its limit hands its chunks to the other |
+| | `model` | claude-sonnet-5-5 | the Claude model |
 | | `effort` | `""` | the model's default |
 | | `max_concepts_per_chunk` | 5 | |
 | | `max_chunk_chars` | 60000 | longer chunks are split |
 | | `timeout_s` | 900 | one claude -p call (all claude -p steps) |
-| | `jobs` | 4 | parallel claude -p calls (generate, numbers, probe) |
+| | `jobs` | 4 | parallel calls per backend (generate, numbers, probe); split runs twice this |
 | | `system_prompt` | generator_v1 | (optional) file name in system_prompts/ |
-| `dedup` | `model` | claude-haiku-5-5 | also names and scope mapping |
+| `codex` | `model` | gpt-6.2-sol | the Codex model; a step's `codex_model` overrides it |
+| | `effort` | medium | a step's `codex_effort` overrides it |
+| `dedup` | `backend` | claude | claude or codex; also names and scope mapping |
+| | `model` | claude-haiku-5-5 | also names and scope mapping |
 | | `jobs` | 8 | fields at once |
-| `numbers` | `model` | claude-sonnet-5-5 | the L3 number check |
+| `numbers` | `backend` | claude | claude or codex |
+| | `model` | claude-sonnet-5-5 | the L3 number check |
 | `selection` | `max_concepts` | false | false = no limit |
 | `probe` | `model` | claude-haiku-5-5 | |
 | | `batch` | 10 | L1s per call |
@@ -883,12 +931,16 @@ in order of importance:
 env -u PYTHONPATH .venv/bin/python -m pytest
 ```
 
-40 tests. They use a fake `claude` command (answers any JSON schema with a minimal object), a fake
+51 tests. They use a fake `claude` command and a fake `codex` command (both answer any JSON
+schema with a minimal object; a `claude.limit` or `codex.limit` file next to them makes them
+answer with a usage limit, a `codex.nologin` file with "Not logged in"), a fake
 irpipe (draws a PNG; the topic "FAIL" exits with 2) and a fake OpenRouter HTTP server (answers by
 system prompt). The end-to-end test runs the whole chain: dedup → names → select → number check →
 fact-check → probe → bias → run (18 images) → evaluate → validate-judge → report → add-human.
 Unit tests cover chunking, the checks, selection, scoring, coverage, perturbations, the
-OpenRouter retry on 429, the adapter's command line, the CLI, and `prepare` on a real test book.
+OpenRouter retry on 429, the adapter's command line, the CLI, `prepare` on a real test book, the
+Codex client, the split between Claude and Codex, and the hand-over at a limit or when Codex is
+not installed or not logged in.
 No test makes a real model call.
 
 The real trial study (`studies/trial`, 2 books, 2 selected concepts, 6 irpipe runs) was run

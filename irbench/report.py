@@ -200,6 +200,9 @@ def _summary_section(study: Study, data: dict[str, Any]) -> str:
         ("Rejected candidates", len(data["rejected"])), ("Candidates dropped as duplicates", len(data["duplicates"])),
         ("Unique concepts", len(data["concepts"])), ("Selected concepts", len(data["selected"])),
         ("Prompts", len(data["prompts"])),
+        ("Selected concepts by prompt writer", ", ".join(
+            f"{k}: {v}" for k, v in sorted(Counter(r["model"] or "-" for r in data["selected"].values()).items())) or "-"),
+        ("Generation by Codex (tokens; the subscription shows no price)", _codex_tokens(study)),
         ("Image jobs (status)", ", ".join(f"{k}: {v}" for k, v in sorted(status.items())) or "-"),
         ("Errors logged (errors.csv)", len(data["errors"])),
     ]  # fmt: skip
@@ -210,11 +213,27 @@ def _summary_section(study: Study, data: dict[str, Any]) -> str:
 
 
 COST_NAMES = {
-    "generate": "Generation (claude -p)", "dedup": "Dedup (claude -p)", "names": "Name joining (claude -p)",
+    "generate": "Generation (claude -p; Codex chunks have no price)", "dedup": "Dedup (claude -p)", "names": "Name joining (claude -p)",
     "numbers": "L3 number check (claude -p)", "probe": "Default probe (claude -p)",
     "fact_check": "Fact-check (OpenRouter)", "bias": "Second reference (OpenRouter)",
     "judge": "Judge (OpenRouter)", "run": "Pipeline run (as irpipe reports it)",
 }  # fmt: skip
+
+
+def _codex_tokens(study: Study) -> str:
+    calls, used_in, used_out = 0, 0, 0
+    folder = study.path("raw", "generate")
+    for path in folder.glob("*.json") if folder.exists() else []:
+        try:
+            raw = read_json(path)
+        except (OSError, json.JSONDecodeError):
+            continue
+        if raw.get("backend") == "codex" and raw.get("ok"):
+            usage = raw.get("usage") or {}
+            calls += 1
+            used_in += int(usage.get("input_tokens", 0) or 0)
+            used_out += int(usage.get("output_tokens", 0) or 0)
+    return f"{calls} chunks, {used_in:,} input and {used_out:,} output tokens" if calls else "-"
 
 
 def _costs(study: Study) -> dict[str, float]:
@@ -292,6 +311,7 @@ def _breakdowns(data, run, aspects, results) -> str:
     out.append(table("L3 number check", lambda r: r["numbers_check"] or "-"))
     out.append(table("Fact-check", lambda r: r["fact_check"] or "-"))
     out.append(table("Book", lambda r: books.get(r["book_id"], r["book_id"])))
+    out.append(table("Prompt writer (generator model)", lambda r: r["model"] or "-"))
     tags: Counter = Counter()
     for image in data["images"]:
         if image["run_id"] != run:
@@ -547,7 +567,8 @@ def _galleries(data, out: Path, cover) -> None:
             ref = data["refs"].get(kid, {})
             states = ", ".join(f"{asp}: {st}" for (r, k, asp), st in sorted(cover.items()) if k == kid)
             parts.append(f"<h2 id='{_e(kid)}'>{_e(row['concept'])} <span class=muted>({_e(kid)})</span></h2>"
-                         f"<p class=muted>{_e(row['topic'])} / {_e(row['subtopic'])} · {_e(states)}</p>"
+                         f"<p class=muted>{_e(row['topic'])} / {_e(row['subtopic'])} · {_e(states)}"
+                         f" · prompts written by {_e(row['model'] or '-')}</p>"
                          f"<details><summary>Hidden reference</summary><pre>{_e(json.dumps(ref, indent=1, ensure_ascii=False))}"
                          "</pre></details><div class=g>")  # fmt: skip
             for image in sorted(by_concept.get(kid, []), key=lambda i: (i["level"], i["aspect"], i["run_id"], i["repeat_no"])):

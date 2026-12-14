@@ -15,6 +15,9 @@ export OPENROUTER_API_KEY=...        # for the judge and the second-family check
 ```
 
 - The `claude` command must be installed and logged in (`claude -p` uses the subscription).
+- The `codex` command must be installed and logged in (`codex exec` uses the ChatGPT
+  subscription). By default it writes half of the concepts. If `codex` is not installed or not
+  logged in, Claude writes everything; nothing else needs to change.
 - `pdftotext`, `pdfinfo` and `pdftoppm` (poppler) are needed.
 - On the first run the embedding model (BAAI/bge-small-en-v1.5) is downloaded to `.cache/fastembed/`.
 - Run commands with `./irbench.sh`. It clears `PYTHONPATH`, so packages on it (such as ROS's) do
@@ -31,8 +34,9 @@ export OPENROUTER_API_KEY=...        # for the judge and the second-family check
 3. It asks for the maximum number of concepts. Empty = no limit.
 4. Every step runs in order. Before the pipeline run, it shows the number of jobs and asks.
 
-Flags: `--folder`, `--name`, `--max-concepts N`, `--model`, `--aspect 9:16,16:9`, `--repeats N`,
-`--stop-after <step>`, `--yes` (ask nothing).
+Flags: `--folder`, `--name`, `--max-concepts N`, `--model`, `--backend claude|codex|split`,
+`--codex-share 0.5`, `--aspect 9:16,16:9`, `--repeats N`, `--stop-after <step>`, `--yes` (ask
+nothing).
 
 The study is written to `studies/<name>/`. If it stops, the same command resumes where it stopped.
 
@@ -41,7 +45,7 @@ The study is written to `studies/<name>/`. If it stops, the same command resumes
 | Step | What it does | Who |
 |---|---|---|
 | `prepare` | PDFs → `books.csv`, page texts, `chunks.csv` | local |
-| `generate` | concepts per chunk, L1/L2/L3, hidden reference | `claude -p` (Sonnet) |
+| `generate` | concepts per chunk, L1/L2/L3, hidden reference | `claude -p` (Sonnet) and `codex exec` (gpt-6.2-sol), split by chunk |
 | `dedup` | removes duplicates → `concepts.csv`, `duplicates.csv` | embeddings + `claude -p` (Haiku) |
 | `names` | joins the chapter/section names of different books | embeddings + `claude -p` (Haiku) |
 | `select` | the limit, L3 numbers checked on page images, scope numbers → `prompts.csv`, `references.jsonl` | `claude -p` |
@@ -78,6 +82,12 @@ agreement with the judge and between the two reviewers (Cohen's kappa).
 
 - Generation and the pipeline run use the same `claude -p` subscription. Do not run them at the
   same time. Two irbench processes cannot work on the same study (lock file).
+- Splitting the generation between Claude and Codex (`generator.backend = "split"`, the default)
+  spares the Claude limit. If one of them hits its limit (or is not installed or not logged
+  in), the other takes its chunks. `prompts.csv` (`generator_model`) and the report show which
+  model wrote each prompt. `dedup`
+  and the number check can move to Codex too: set `backend = "codex"` in their section. The
+  pipeline run (irpipe) always uses Claude: Codex cannot take that part.
 - When a limit is reached, the step stops. Run the same command later. Runs that failed for a
   limit are tried again.
 - irpipe is never changed. Only its command line is called. Its intermediate outputs are deleted;
@@ -87,8 +97,14 @@ agreement with the judge and between the two reviewers (Cohen's kappa).
 ## Test books
 
 `bash scripts/download_books.sh` downloads the test books listed in `books/sources.tsv` to
-`books/pdf/` and rebuilds `books/books.csv`. Five books must be downloaded by hand (B05, B06, B07,
-B19, B35); their file names are in `books/sources.tsv`.
+`books/pdf/`, builds B38 and B41 (`scripts/build_books.py`: OSTEP joined from its chapter PDFs,
+the Gutenberg chess book printed to PDF with Chrome) and rebuilds `books/books.csv`. Five books
+must be downloaded by hand (B05, B06, B07, B19, B35); their file names are in `books/sources.tsv`.
+
+**The big test set** (`books/big-test/`, links into `books/pdf/`): 13 books the team can judge
+itself: computer engineering (B09, B15, B16, B17, B25, B26, B36 to B39), high-school biology and
+chemistry (B40, B31) and chess (B41). See `book_list_decisions.md` section 10. It gives 1306
+chunks. Start it with `./irbench.sh start --folder books/big-test`.
 
 The trial study `studies/trial` (2 books, 2 concepts, 6 real irpipe runs) shows what a finished
 study looks like: open `studies/trial/report/index.html`.

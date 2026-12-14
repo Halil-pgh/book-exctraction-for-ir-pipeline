@@ -22,6 +22,8 @@ import numpy as np
 from irbench import embed
 from irbench.concepts import candidates, dedup_decisions, field_key, write_tables
 from irbench.llm.claude import ClaudeCLI, ClaudeError
+from irbench.llm.clients import cli
+from irbench.llm.codex import CodexCLI
 from irbench.parallel import Progress, Stop, run_all
 from irbench.store import Study, now, write_json
 
@@ -69,8 +71,7 @@ def dedup(study: Study, say: Callable[[str], None] = print) -> str | None:
     index = {item["candidate_id"]: n for n, item in enumerate(items)}
     threshold = float(settings.get("embedding.duplicate_threshold", 0.80))
     k = int(settings.get("embedding.neighbours", 15))
-    client = ClaudeCLI(model=settings.get("dedup.model", "claude-haiku-5-5"),
-                       timeout=float(settings.get("generator.timeout_s", 900)))  # fmt: skip
+    client = cli(settings, "dedup", default_model="claude-haiku-5-5")
     groups: dict[str, list[dict[str, Any]]] = defaultdict(list)
     for item in items:
         groups[field_key(item)].append(item)
@@ -101,7 +102,7 @@ def dedup(study: Study, say: Callable[[str], None] = print) -> str | None:
     return stop
 
 
-def _decide(item, kept, vectors, index, threshold, k, client: ClaudeCLI, study: Study) -> dict[str, Any]:
+def _decide(item, kept, vectors, index, threshold, k, client: ClaudeCLI | CodexCLI, study: Study) -> dict[str, Any]:
     if not kept:
         return {"verdict": "new", "similarity": 0.0, "reason": "first concept of the field"}
     mine = vectors[index[item["candidate_id"]]]
@@ -120,8 +121,8 @@ def _decide(item, kept, vectors, index, threshold, k, client: ClaudeCLI, study: 
             answer = client.json(SYSTEM, prompt, SCHEMA)
             break
         except ClaudeError as exc:
-            if exc.limit:
-                raise Stop(f"claude -p limit: {exc}") from None
+            if exc.limit or exc.unavailable:
+                raise Stop(f"{client.name}: {exc}") from None
             if attempt == 1:
                 study.error(STEP, item["candidate_id"], str(exc))
                 # Not knowing, the candidate is kept: a duplicate costs less than a lost concept.

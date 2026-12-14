@@ -329,3 +329,34 @@ These are proposals; nothing was decided:
 2. Whether to look for non-book sources (lecture notes, papers) for the 8 gap topics.
 3. Whether to add a second book for the partial topics. If so, the no-overlap rule loosens a little.
 4. How the books are used in the pipeline was not discussed yet. For example: are they given to the Planner as a source? Do not assume this without asking the user.
+
+## 10. Big test set (added 14 December 2026)
+
+The team asked for a large test on books whose pictures they can judge themselves (computer
+engineering students), plus high-school biology/chemistry and one chess book for something
+different. These books are not tied to the 165 scope topics (no topic numbers).
+
+| Code | Book | Author(s) | Topics (No) | Access | License | Link |
+|---|---|---|---|---|---|---|
+| B36 | Introduction to Computer Science | Jean-Claude Franchitti et al. (OpenStax) | — | Free PDF + web | CC BY 4.0 | https://openstax.org/details/books/introduction-computer-science |
+| B37 | Algorithms | Jeff Erickson | — | Free PDF | CC BY 4.0 | https://jeffe.cs.illinois.edu/teaching/algorithms/ |
+| B38 | Operating Systems: Three Easy Pieces | Remzi H. Arpaci-Dusseau, Andrea C. Arpaci-Dusseau | — | Free chapter PDFs, joined by scripts/build_books.py | Free online book (copyright the authors) | https://pages.cs.wisc.edu/~remzi/OSTEP/ |
+| B39 | An Introduction to Computer Networks | Peter L. Dordal | — | Free PDF + web | CC BY-NC-ND | https://intronetworks.cs.luc.edu/ |
+| B40 | Biology for AP Courses | Julianne Zedalis, John Eggebrecht (OpenStax) | — | Free PDF + web | CC BY 4.0 | https://openstax.org/details/books/biology-ap-courses |
+| B41 | Chess Fundamentals | José Raúl Capablanca | — | Gutenberg HTML printed to PDF by scripts/build_books.py | Public domain (Project Gutenberg #33870) | https://www.gutenberg.org/ebooks/33870 |
+
+The test folder `books/big-test/` holds links to these six and to seven books of section 4
+that the team can also judge: B09 (discrete math), B15 (competitive programming), B16 (data
+structures), B17 (theory of computation), B25 (cryptography), B26 (digital circuits) and B31
+(Chemistry 2e, the OpenStax book used for AP Chemistry). Run it with
+`./irbench.sh start --folder books/big-test`.
+
+Notes:
+- B41 uses the old descriptive chess notation (K - Q 4) and its board diagrams are pictures; the
+  generator sees only the text.
+- Not taken: a computer architecture book. Sarangi's "Basic Computer Architecture" (free PDF,
+  CC BY-ND 4.0) fits, but its site's certificate fails for automatic download: get it by hand
+  from https://www.cse.iitd.ac.in/~srsarangi/archbooksoft.html if wanted. Dive into Systems has
+  no PDF. B36 has chapters on hardware, operating systems and networks.
+- Not taken: high-school chemistry books from opentextbc.ca (the site blocks automatic
+  downloads); B31 is used instead.

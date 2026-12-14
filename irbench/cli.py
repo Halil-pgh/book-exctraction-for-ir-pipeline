@@ -177,15 +177,23 @@ def cmd_start(args: argparse.Namespace) -> int:
     override["selection"] = {"max_concepts": limit}
     if args.model:
         override["generator"] = {"model": args.model}
+    if args.backend:
+        override.setdefault("generator", {})["backend"] = args.backend
+    if args.codex_share is not None:
+        override.setdefault("generator", {})["codex_share"] = args.codex_share
+    if args.sample_chunks:
+        override.setdefault("generator", {})["sample_chunks"] = args.sample_chunks
     if args.aspect:
         override["run"] = {"aspect": args.aspect}
     if args.repeats:
         override.setdefault("run", {})["repeats"] = args.repeats
+    if args.run_jobs:
+        override.setdefault("run", {})["jobs"] = args.run_jobs
     study = Study.create(root, override)
     settings = study.settings
     say(f"\nStudy: {root}{' (resuming)' if resumed else ''}\n"
         f"  PDFs: {len(pdfs)} · limit: {limit if limit is not None else 'none'}"
-        f" · generator: {settings.get('generator.model')} · aspects: {', '.join(settings.get('run.aspect'))}"
+        f" · generator: {_generator(settings)} · aspects: {', '.join(settings.get('run.aspect'))}"
         f" · repeats: {settings.get('run.repeats')}")  # fmt: skip
     from irbench.llm.openrouter import key_from_env
 
@@ -285,6 +293,14 @@ def cmd_add_field(args: argparse.Namespace) -> int:
     return 0
 
 
+def _generator(settings) -> str:
+    mode = settings.get("generator.backend", "claude")
+    claude, codex = settings.get("generator.model"), settings.get("codex.model")
+    if mode == "split":
+        return f"split {1 - float(settings.get('generator.codex_share', 0.5)):.0%} {claude} / {codex}"
+    return codex if mode == "codex" else claude
+
+
 def parser() -> argparse.ArgumentParser:
     top = argparse.ArgumentParser(prog="irbench", description="'I don't understand' benchmark from textbook PDFs.")
     commands = top.add_subparsers(dest="command", required=True)
@@ -293,9 +309,15 @@ def parser() -> argparse.ArgumentParser:
     start.add_argument("--name", help="study name (default: the folder's name)")
     start.add_argument("--max-concepts", type=_limit, default=argparse.SUPPRESS,
                        help="maximum number of concepts (empty/all = no limit)")  # fmt: skip
-    start.add_argument("--model", help="generator model (default in irbench.toml: claude-sonnet-5-5)")
+    start.add_argument("--model", help="generator Claude model (default in irbench.toml: claude-sonnet-5-5)")
+    start.add_argument("--backend", choices=["claude", "codex", "split"],
+                       help="who writes the concepts (default in irbench.toml: split)")  # fmt: skip
+    start.add_argument("--codex-share", type=float, help="with --backend split: the share of chunks Codex writes")
     start.add_argument("--aspect", type=_aspects, help="aspect ratios, e.g. 9:16,16:9")
     start.add_argument("--repeats", type=int, help="how many times each prompt is run")
+    start.add_argument("--run-jobs", type=int, help="pipeline runs at once (default in irbench.toml: 4)")
+    start.add_argument("--sample-chunks", type=int,
+                       help="quick study: generate from only this many chunks, one per book in turn")  # fmt: skip
     start.add_argument("--stop-after", choices=STEPS, help="stop after this step")
     start.add_argument("--yes", action="store_true", help="ask nothing")
     start.set_defaults(func=cmd_start)

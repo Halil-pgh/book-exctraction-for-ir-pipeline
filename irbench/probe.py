@@ -68,8 +68,8 @@ def probe(study: Study, say: Callable[[str], None] = print) -> str | None:
             try:
                 answer = client.json(SYSTEM, prompt, SCHEMA)
             except ClaudeError as exc:
-                if exc.limit:
-                    raise Stop(f"claude -p limit: {exc}") from None
+                if exc.limit or exc.unavailable:
+                    raise Stop(f"claude: {exc}") from None
                 study.error(STEP, key, str(exc))
                 return False
             answers = {str(a["no"]): a["answer"] for a in answer.data.get("answers", [])}

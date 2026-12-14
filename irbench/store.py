@@ -35,7 +35,7 @@ COLUMNS: dict[str, list[str]] = {
                   "L3_source_pages", "is_static", "order", "selected", "selection_note",
                   "numbers_check", "fact_check", "default_similarity", "system_prompt_version",
                   "model", "created_at"],
-    "prompts": ["prompt_id", "concept_id", "level", "prompt"],
+    "prompts": ["prompt_id", "concept_id", "level", "prompt", "generator_model"],
     "name_mapping": ["field", "kind", "parent_common_name", "source_name", "common_name", "method", "date"],
     "fact_check": ["concept_id", "kind", "statement", "verdict", "reason", "model", "date"],
     "runs": ["run_id", "pipeline_label", "adapter", "parameters", "date"],
